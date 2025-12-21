@@ -1,0 +1,425 @@
+import { useAuth } from "@/_core/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Loader2, Plus, Edit2, Trash2, ArrowLeft, X } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { useLocation } from "wouter";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+interface EditingTheme {
+  id?: number;
+  title: string;
+  description: string | null;
+}
+
+interface EditingQuestion {
+  id?: number;
+  themeId: number;
+  text: string;
+}
+
+export default function Admin() {
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
+
+  const [editingTheme, setEditingTheme] = useState<EditingTheme | null>(null);
+  const [editingQuestion, setEditingQuestion] = useState<EditingQuestion | null>(null);
+
+  const themesQuery = trpc.themes.list.useQuery();
+  const createThemeMutation = trpc.themes.create.useMutation();
+  const updateThemeMutation = trpc.themes.update.useMutation();
+  const deleteThemeMutation = trpc.themes.delete.useMutation();
+
+  const createQuestionMutation = trpc.questions.create.useMutation();
+  const updateQuestionMutation = trpc.questions.update.useMutation();
+  const deleteQuestionMutation = trpc.questions.delete.useMutation();
+
+  const questionsQuery = trpc.questions.listByTheme.useQuery(
+    { themeId: editingQuestion?.themeId || 0 },
+    { enabled: !!editingQuestion?.themeId }
+  );
+
+  useEffect(() => {
+    if (!user || user.role !== "admin") {
+      setLocation("/dashboard");
+    }
+  }, [user, setLocation]);
+
+  if (!user || user.role !== "admin") return null;
+
+  const handleSaveTheme = async () => {
+    if (!editingTheme?.title) {
+      toast.error("Theme title is required");
+      return;
+    }
+
+    try {
+      if (editingTheme.id) {
+        await updateThemeMutation.mutateAsync({
+          id: editingTheme.id,
+          title: editingTheme.title,
+          description: editingTheme.description || undefined,
+        });
+        toast.success("Theme updated");
+      } else {
+        await createThemeMutation.mutateAsync({
+          title: editingTheme.title,
+          description: editingTheme.description || undefined,
+        });
+        toast.success("Theme created");
+      }
+      setEditingTheme(null);
+      themesQuery.refetch();
+    } catch (error) {
+      toast.error("Failed to save theme");
+    }
+  };
+
+  const handleDeleteTheme = async (id: number) => {
+    if (!confirm("Are you sure you want to delete this theme?")) return;
+
+    try {
+      await deleteThemeMutation.mutateAsync({ id });
+      toast.success("Theme deleted");
+      themesQuery.refetch();
+    } catch (error) {
+      toast.error("Failed to delete theme");
+    }
+  };
+
+  const handleSaveQuestion = async () => {
+    if (!editingQuestion?.text) {
+      toast.error("Question text is required");
+      return;
+    }
+
+    try {
+      if (editingQuestion.id) {
+        await updateQuestionMutation.mutateAsync({
+          id: editingQuestion.id,
+          text: editingQuestion.text,
+        });
+        toast.success("Question updated");
+      } else {
+        await createQuestionMutation.mutateAsync({
+          themeId: editingQuestion.themeId,
+          text: editingQuestion.text,
+        });
+        toast.success("Question created");
+      }
+      setEditingQuestion(null);
+      questionsQuery.refetch();
+    } catch (error) {
+      toast.error("Failed to save question");
+    }
+  };
+
+  const handleDeleteQuestion = async (id: number) => {
+    if (!confirm("Are you sure you want to delete this question?")) return;
+
+    try {
+      await deleteQuestionMutation.mutateAsync({ id });
+      toast.success("Question deleted");
+      questionsQuery.refetch();
+    } catch (error) {
+      toast.error("Failed to delete question");
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background to-muted">
+      <div className="container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-12">
+          <div>
+            <h1 className="text-4xl font-serif font-bold text-foreground mb-2">
+              Admin Panel
+            </h1>
+            <p className="text-muted-foreground">
+              Manage themes and questions
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => setLocation("/dashboard")}
+            className="gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Dashboard
+          </Button>
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-8">
+          {/* Themes Section */}
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-serif font-bold text-foreground">
+                Themes
+              </h2>
+              <Button
+                size="sm"
+                onClick={() => setEditingTheme({ title: "", description: "" })}
+                className="gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                Add Theme
+              </Button>
+            </div>
+
+            {editingTheme && (
+              <Card className="border-primary/50 mb-6">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle>
+                      {editingTheme.id ? "Edit Theme" : "New Theme"}
+                    </CardTitle>
+                    <button
+                      onClick={() => setEditingTheme(null)}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium text-foreground">
+                      Title
+                    </label>
+                    <Input
+                      value={editingTheme.title}
+                      onChange={(e) =>
+                        setEditingTheme({ ...editingTheme, title: e.target.value })
+                      }
+                      placeholder="Theme title"
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-foreground">
+                      Description
+                    </label>
+                    <Textarea
+                      value={editingTheme.description || ""}
+                      onChange={(e) =>
+                        setEditingTheme({
+                          ...editingTheme,
+                          description: e.target.value,
+                        })
+                      }
+                      placeholder="Theme description"
+                      className="mt-1"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={handleSaveTheme}
+                      disabled={createThemeMutation.isPending || updateThemeMutation.isPending}
+                      className="flex-1"
+                    >
+                      {createThemeMutation.isPending || updateThemeMutation.isPending ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        "Save"
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setEditingTheme(null)}
+                      className="flex-1"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            <div className="space-y-3">
+              {themesQuery.isLoading ? (
+                <div className="flex justify-center py-8">
+                  <Loader2 className="animate-spin w-6 h-6 text-primary" />
+                </div>
+              ) : themesQuery.data?.map((theme) => (
+                <Card key={theme.id} className="border-border/50">
+                  <CardContent className="py-4 flex items-center justify-between">
+                    <div className="flex-1">
+                      <p className="font-medium text-foreground">{theme.title}</p>
+                      {theme.description && (
+                        <p className="text-sm text-muted-foreground">
+                          {theme.description}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setEditingTheme(theme)}
+                        className="gap-2"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleDeleteTheme(theme.id)}
+                        className="gap-2 text-destructive"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setEditingQuestion({ themeId: theme.id, text: "" })}
+                        className="gap-2"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          {/* Questions Section */}
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-serif font-bold text-foreground">
+                Questions
+              </h2>
+            </div>
+
+            {editingQuestion && (
+              <Card className="border-primary/50 mb-6">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle>
+                      {editingQuestion.id ? "Edit Question" : "New Question"}
+                    </CardTitle>
+                    <button
+                      onClick={() => setEditingQuestion(null)}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium text-foreground">
+                      Theme
+                    </label>
+                    <select
+                      value={editingQuestion.themeId || ""}
+                      onChange={(e) =>
+                        setEditingQuestion({
+                          ...editingQuestion,
+                          themeId: parseInt(e.target.value),
+                        })
+                      }
+                      className="w-full mt-1 px-3 py-2 border border-border rounded-md bg-background text-foreground"
+                    >
+                      <option value="">Select a theme</option>
+                      {themesQuery.data?.map((theme) => (
+                        <option key={theme.id} value={theme.id}>
+                          {theme.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-foreground">
+                      Question Text
+                    </label>
+                    <Textarea
+                      value={editingQuestion.text}
+                      onChange={(e) =>
+                        setEditingQuestion({
+                          ...editingQuestion,
+                          text: e.target.value,
+                        })
+                      }
+                      placeholder="Question text"
+                      className="mt-1"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={handleSaveQuestion}
+                      disabled={
+                        createQuestionMutation.isPending ||
+                        updateQuestionMutation.isPending
+                      }
+                      className="flex-1"
+                    >
+                      {createQuestionMutation.isPending ||
+                      updateQuestionMutation.isPending ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        "Save"
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setEditingQuestion(null)}
+                      className="flex-1"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {editingQuestion?.themeId ? (
+              <div className="space-y-3">
+                {questionsQuery.isLoading ? (
+                  <div className="flex justify-center py-8">
+                    <Loader2 className="animate-spin w-6 h-6 text-primary" />
+                  </div>
+                ) : questionsQuery.data?.map((question) => (
+                  <Card key={question.id} className="border-border/50">
+                    <CardContent className="py-4 flex items-center justify-between">
+                      <p className="flex-1 text-foreground">{question.text}</p>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setEditingQuestion(question)}
+                          className="gap-2"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleDeleteQuestion(question.id)}
+                          className="gap-2 text-destructive"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card className="border-border/50">
+                <CardContent className="py-12 text-center">
+                  <p className="text-muted-foreground">
+                    Select a theme to view or add questions
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

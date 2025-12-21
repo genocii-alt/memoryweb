@@ -1,10 +1,33 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
+import { z } from "zod";
+import {
+  getThemes,
+  getThemeById,
+  createTheme,
+  updateTheme,
+  deleteTheme,
+  getQuestionsByThemeId,
+  createQuestion,
+  updateQuestion,
+  deleteQuestion,
+  getUserRecordings,
+  getUserRecordingByTheme,
+  createRecording,
+  deleteRecording,
+} from "./db";
+import { TRPCError } from "@trpc/server";
+
+const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== "admin") {
+    throw new TRPCError({ code: "FORBIDDEN" });
+  }
+  return next({ ctx });
+});
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -17,12 +40,72 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  themes: router({
+    list: publicProcedure.query(() => getThemes()),
+    
+    getById: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .query(({ input }) => getThemeById(input.id)),
+    
+    create: adminProcedure
+      .input(z.object({ title: z.string(), description: z.string().optional(), order: z.number().optional() }))
+      .mutation(({ input }) => createTheme(input)),
+    
+    update: adminProcedure
+      .input(z.object({ id: z.number(), title: z.string().optional(), description: z.string().optional(), order: z.number().optional() }))
+      .mutation(({ input }) => {
+        const { id, ...data } = input;
+        return updateTheme(id, data);
+      }),
+    
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(({ input }) => deleteTheme(input.id)),
+  }),
+
+  questions: router({
+    listByTheme: publicProcedure
+      .input(z.object({ themeId: z.number() }))
+      .query(({ input }) => getQuestionsByThemeId(input.themeId)),
+    
+    create: adminProcedure
+      .input(z.object({ themeId: z.number(), text: z.string(), order: z.number().optional() }))
+      .mutation(({ input }) => createQuestion(input)),
+    
+    update: adminProcedure
+      .input(z.object({ id: z.number(), text: z.string().optional(), order: z.number().optional() }))
+      .mutation(({ input }) => {
+        const { id, ...data } = input;
+        return updateQuestion(id, data);
+      }),
+    
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(({ input }) => deleteQuestion(input.id)),
+  }),
+
+  recordings: router({
+    list: protectedProcedure.query(({ ctx }) => getUserRecordings(ctx.user.id)),
+    
+    getByTheme: protectedProcedure
+      .input(z.object({ themeId: z.number() }))
+      .query(({ ctx, input }) => getUserRecordingByTheme(ctx.user.id, input.themeId)),
+    
+    create: protectedProcedure
+      .input(z.object({ themeId: z.number(), s3Key: z.string(), s3Url: z.string(), duration: z.number().optional(), fileSize: z.number().optional() }))
+      .mutation(({ ctx, input }) => createRecording({ userId: ctx.user.id, ...input })),
+    
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const recording = await getUserRecordings(ctx.user.id);
+        const owns = recording.some(r => r.id === input.id);
+        if (!owns) {
+          throw new TRPCError({ code: "FORBIDDEN" });
+        }
+        return deleteRecording(input.id);
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
