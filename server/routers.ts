@@ -17,6 +17,9 @@ import {
   getUserRecordingByTheme,
   createRecording,
   deleteRecording,
+  getAllRecordings,
+  getAllUsers,
+  getRecordingById,
 } from "./db";
 import { TRPCError } from "@trpc/server";
 
@@ -50,6 +53,14 @@ export const appRouter = router({
         }
         return { success: true };
       }),
+    
+    getAllRecordings: adminProcedure.query(() => getAllRecordings()),
+    
+    getAllUsers: adminProcedure.query(() => getAllUsers()),
+    
+    getRecordingById: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .query(({ input }) => getRecordingById(input.id)),
   }),
 
   themes: router({

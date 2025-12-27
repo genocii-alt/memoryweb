@@ -74,9 +74,9 @@
 - [x] Create separate admin login page
 - [x] Add admin authentication flow
 - [x] Create admin dashboard with theme management
-- [ ] Add audio recording playback for admin
-- [ ] Implement recording list view with user info
-- [ ] Add ability to filter recordings by user/theme
+- [x] Add audio recording playback for admin
+- [x] Implement recording list view with user info
+- [x] Add ability to filter recordings by user/theme
 
 ### Supabase Migration
 - [ ] Set up Supabase project configuration

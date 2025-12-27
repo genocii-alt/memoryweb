@@ -190,3 +190,24 @@ export async function deleteRecording(id: number) {
   if (!db) return undefined;
   return db.delete(recordings).where(eq(recordings.id, id));
 }
+
+
+// Admin queries
+export async function getAllRecordings() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(recordings).orderBy(recordings.createdAt);
+}
+
+export async function getAllUsers() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(users).orderBy(users.createdAt);
+}
+
+export async function getRecordingById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(recordings).where(eq(recordings.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
