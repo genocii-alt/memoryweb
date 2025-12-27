@@ -35,10 +35,10 @@ export default function Home() {
                 <Mic className="w-8 h-8 text-primary" />
               </div>
               <h1 className="text-4xl md:text-6xl font-serif font-bold mb-4 text-foreground">
-                Memories
+                Воспоминания
               </h1>
               <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                Record your voice, preserve your stories. Share your memories through guided voice responses to meaningful questions.
+                Записывайте свой голос, сохраняйте свои истории. Делитесь своими воспоминаниями через голосовые ответы на важные вопросы.
               </p>
             </div>
 
@@ -46,50 +46,66 @@ export default function Home() {
             <div className="grid md:grid-cols-3 gap-6 mb-12">
               <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
                 <CardHeader>
-                  <CardTitle className="text-lg">Easy Recording</CardTitle>
+                  <CardTitle className="text-lg">Простая запись</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
-                    Record your voice responses with pause and resume controls. No technical knowledge required.
+                    Записывайте голосовые ответы с функциями паузы и возобновления. Не требуется технических знаний.
                   </p>
                 </CardContent>
               </Card>
 
               <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
                 <CardHeader>
-                  <CardTitle className="text-lg">Organized Themes</CardTitle>
+                  <CardTitle className="text-lg">Организованные темы</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
-                    Respond to thoughtfully curated themes like childhood memories, relationships, and traditions.
+                    Отвечайте на тщательно подобранные темы: воспоминания детства, отношения, традиции и многое другое.
                   </p>
                 </CardContent>
               </Card>
 
               <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
                 <CardHeader>
-                  <CardTitle className="text-lg">Secure Storage</CardTitle>
+                  <CardTitle className="text-lg">Безопасное хранилище</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
-                    Your recordings are securely stored in the cloud. Download and listen anytime.
+                    Ваши записи безопасно хранятся в облаке. Скачивайте и слушайте в любое время.
                   </p>
                 </CardContent>
               </Card>
             </div>
 
             {/* CTA Button */}
-            <div className="text-center">
+            <div className="text-center space-y-4">
               <Button
                 size="lg"
                 className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-6 text-lg"
                 onClick={() => window.location.href = getLoginUrl()}
               >
-                Get Started
+                Начать
               </Button>
-              <p className="text-sm text-muted-foreground mt-4">
-                Sign up or log in to start recording your memories
+              <p className="text-sm text-muted-foreground">
+                Зарегистрируйтесь или войдите, чтобы начать записывать свои воспоминания
               </p>
+              
+              {/* Admin Login Link */}
+              <div className="pt-4 border-t border-border/50">
+                <p className="text-xs text-muted-foreground mb-3">
+                  Администратор?
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => window.location.href = '/admin-login'}
+                  className="gap-2"
+                >
+                  <Settings className="w-4 h-4" />
+                  Вход в админ-панель
+                </Button>
+              </div>
             </div>
           </div>
         </div>

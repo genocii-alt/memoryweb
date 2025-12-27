@@ -48,7 +48,7 @@ export function AudioRecorder({ onRecordingComplete, isUploading }: AudioRecorde
       }, 1000);
     } catch (error) {
       console.error("Error accessing microphone:", error);
-      alert("Unable to access microphone. Please check permissions.");
+      alert("Не удается получить доступ к микрофону. Пожалуйста, проверьте разрешения.");
     }
   };
 
@@ -95,7 +95,7 @@ export function AudioRecorder({ onRecordingComplete, isUploading }: AudioRecorde
   return (
     <Card className="border-border/50 shadow-sm">
       <CardHeader>
-        <CardTitle className="text-lg">Record Your Answer</CardTitle>
+        <CardTitle className="text-lg">Запишите свой ответ</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-6">
@@ -117,7 +117,7 @@ export function AudioRecorder({ onRecordingComplete, isUploading }: AudioRecorde
                 {formatTime(duration)}
               </div>
               <p className="text-sm text-muted-foreground mt-2">
-                {isRecording ? (isPaused ? "Paused" : "Recording...") : "Ready to record"}
+                {isRecording ? (isPaused ? "Пауза" : "Идет запись...") : "Готово к записи"}
               </p>
             </div>
           </div>
@@ -132,7 +132,7 @@ export function AudioRecorder({ onRecordingComplete, isUploading }: AudioRecorde
                 className="gap-2"
               >
                 <Mic className="w-5 h-5" />
-                Start Recording
+                Начать запись
               </Button>
             ) : (
               <>
@@ -146,12 +146,12 @@ export function AudioRecorder({ onRecordingComplete, isUploading }: AudioRecorde
                   {isPaused ? (
                     <>
                       <Play className="w-5 h-5" />
-                      Resume
+                      Продолжить
                     </>
                   ) : (
                     <>
                       <Pause className="w-5 h-5" />
-                      Pause
+                      Пауза
                     </>
                   )}
                 </Button>
@@ -164,12 +164,12 @@ export function AudioRecorder({ onRecordingComplete, isUploading }: AudioRecorde
                   {isUploading ? (
                     <>
                       <Loader2 className="w-5 h-5 animate-spin" />
-                      Uploading...
+                      Загрузка...
                     </>
                   ) : (
                     <>
                       <Square className="w-5 h-5" />
-                      Stop & Save
+                      Остановить и сохранить
                     </>
                   )}
                 </Button>
@@ -178,7 +178,7 @@ export function AudioRecorder({ onRecordingComplete, isUploading }: AudioRecorde
           </div>
 
           <p className="text-xs text-muted-foreground text-center">
-            Click "Start Recording" to begin. Use Pause to take a break. Click "Stop & Save" when done.
+            Нажмите "Начать запись", чтобы начать. Используйте "Пауза" для перерыва. Нажмите "Остановить и сохранить" когда закончите.
           </p>
         </div>
       </CardContent>

@@ -40,6 +40,18 @@ export const appRouter = router({
     }),
   }),
 
+  admin: router({
+    verifyPassword: publicProcedure
+      .input(z.object({ password: z.string() }))
+      .mutation(({ input }) => {
+        const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
+        if (input.password !== adminPassword) {
+          throw new TRPCError({ code: "UNAUTHORIZED", message: "Неверный пароль администратора" });
+        }
+        return { success: true };
+      }),
+  }),
+
   themes: router({
     list: publicProcedure.query(() => getThemes()),
     

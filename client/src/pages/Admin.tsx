@@ -52,7 +52,7 @@ export default function Admin() {
 
   const handleSaveTheme = async () => {
     if (!editingTheme?.title) {
-      toast.error("Theme title is required");
+      toast.error("Название темы обязательно");
       return;
     }
 
@@ -63,36 +63,36 @@ export default function Admin() {
           title: editingTheme.title,
           description: editingTheme.description || undefined,
         });
-        toast.success("Theme updated");
+        toast.success("Тема обновлена");
       } else {
         await createThemeMutation.mutateAsync({
           title: editingTheme.title,
           description: editingTheme.description || undefined,
         });
-        toast.success("Theme created");
+        toast.success("Тема создана");
       }
       setEditingTheme(null);
       themesQuery.refetch();
     } catch (error) {
-      toast.error("Failed to save theme");
+      toast.error("Ошибка при сохранении темы");
     }
   };
 
   const handleDeleteTheme = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this theme?")) return;
+    if (!confirm("Вы уверены, что хотите удалить эту тему?")) return;
 
     try {
       await deleteThemeMutation.mutateAsync({ id });
-      toast.success("Theme deleted");
+      toast.success("Тема удалена");
       themesQuery.refetch();
     } catch (error) {
-      toast.error("Failed to delete theme");
+      toast.error("Ошибка при удалении темы");
     }
   };
 
   const handleSaveQuestion = async () => {
     if (!editingQuestion?.text) {
-      toast.error("Question text is required");
+      toast.error("Текст вопроса обязателен");
       return;
     }
 
@@ -102,30 +102,30 @@ export default function Admin() {
           id: editingQuestion.id,
           text: editingQuestion.text,
         });
-        toast.success("Question updated");
+        toast.success("Вопрос обновлен");
       } else {
         await createQuestionMutation.mutateAsync({
           themeId: editingQuestion.themeId,
           text: editingQuestion.text,
         });
-        toast.success("Question created");
+        toast.success("Вопрос создан");
       }
       setEditingQuestion(null);
       questionsQuery.refetch();
     } catch (error) {
-      toast.error("Failed to save question");
+      toast.error("Ошибка при сохранении вопроса");
     }
   };
 
   const handleDeleteQuestion = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this question?")) return;
+    if (!confirm("Вы уверены, что хотите удалить этот вопрос?")) return;
 
     try {
       await deleteQuestionMutation.mutateAsync({ id });
-      toast.success("Question deleted");
+      toast.success("Вопрос удален");
       questionsQuery.refetch();
     } catch (error) {
-      toast.error("Failed to delete question");
+      toast.error("Ошибка при удалении вопроса");
     }
   };
 
@@ -136,10 +136,10 @@ export default function Admin() {
         <div className="flex items-center justify-between mb-12">
           <div>
             <h1 className="text-4xl font-serif font-bold text-foreground mb-2">
-              Admin Panel
+              Админ-панель
             </h1>
             <p className="text-muted-foreground">
-              Manage themes and questions
+              Управление темами и вопросами
             </p>
           </div>
           <Button
@@ -148,7 +148,7 @@ export default function Admin() {
             className="gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Dashboard
+            Вернуться на панель
           </Button>
         </div>
 
@@ -157,7 +157,7 @@ export default function Admin() {
           <div>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-serif font-bold text-foreground">
-                Themes
+                Темы
               </h2>
               <Button
                 size="sm"
@@ -165,7 +165,7 @@ export default function Admin() {
                 className="gap-2"
               >
                 <Plus className="w-4 h-4" />
-                Add Theme
+                Добавить тему
               </Button>
             </div>
 
@@ -174,7 +174,7 @@ export default function Admin() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle>
-                      {editingTheme.id ? "Edit Theme" : "New Theme"}
+                      {editingTheme.id ? "Редактировать тему" : "Новая тема"}
                     </CardTitle>
                     <button
                       onClick={() => setEditingTheme(null)}
@@ -187,20 +187,20 @@ export default function Admin() {
                 <CardContent className="space-y-4">
                   <div>
                     <label className="text-sm font-medium text-foreground">
-                      Title
+                      Название
                     </label>
                     <Input
                       value={editingTheme.title}
                       onChange={(e) =>
                         setEditingTheme({ ...editingTheme, title: e.target.value })
                       }
-                      placeholder="Theme title"
+                      placeholder="Название темы"
                       className="mt-1"
                     />
                   </div>
                   <div>
                     <label className="text-sm font-medium text-foreground">
-                      Description
+                      Описание
                     </label>
                     <Textarea
                       value={editingTheme.description || ""}
@@ -210,7 +210,7 @@ export default function Admin() {
                           description: e.target.value,
                         })
                       }
-                      placeholder="Theme description"
+                      placeholder="Описание темы"
                       className="mt-1"
                     />
                   </div>
@@ -223,7 +223,7 @@ export default function Admin() {
                       {createThemeMutation.isPending || updateThemeMutation.isPending ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
-                        "Save"
+                        "Сохранить"
                       )}
                     </Button>
                     <Button
@@ -231,7 +231,7 @@ export default function Admin() {
                       onClick={() => setEditingTheme(null)}
                       className="flex-1"
                     >
-                      Cancel
+                      Отмена
                     </Button>
                   </div>
                 </CardContent>
@@ -290,7 +290,7 @@ export default function Admin() {
           <div>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-serif font-bold text-foreground">
-                Questions
+                Вопросы
               </h2>
             </div>
 
@@ -299,7 +299,7 @@ export default function Admin() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle>
-                      {editingQuestion.id ? "Edit Question" : "New Question"}
+                      {editingQuestion.id ? "Редактировать вопрос" : "Новый вопрос"}
                     </CardTitle>
                     <button
                       onClick={() => setEditingQuestion(null)}
@@ -312,7 +312,7 @@ export default function Admin() {
                 <CardContent className="space-y-4">
                   <div>
                     <label className="text-sm font-medium text-foreground">
-                      Theme
+                      Тема
                     </label>
                     <select
                       value={editingQuestion.themeId || ""}
@@ -324,7 +324,7 @@ export default function Admin() {
                       }
                       className="w-full mt-1 px-3 py-2 border border-border rounded-md bg-background text-foreground"
                     >
-                      <option value="">Select a theme</option>
+                      <option value="">Выберите тему</option>
                       {themesQuery.data?.map((theme) => (
                         <option key={theme.id} value={theme.id}>
                           {theme.title}
@@ -334,7 +334,7 @@ export default function Admin() {
                   </div>
                   <div>
                     <label className="text-sm font-medium text-foreground">
-                      Question Text
+                      Текст вопроса
                     </label>
                     <Textarea
                       value={editingQuestion.text}
@@ -344,7 +344,7 @@ export default function Admin() {
                           text: e.target.value,
                         })
                       }
-                      placeholder="Question text"
+                      placeholder="Текст вопроса"
                       className="mt-1"
                     />
                   </div>
@@ -361,7 +361,7 @@ export default function Admin() {
                       updateQuestionMutation.isPending ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
-                        "Save"
+                        "Сохранить"
                       )}
                     </Button>
                     <Button
@@ -369,7 +369,7 @@ export default function Admin() {
                       onClick={() => setEditingQuestion(null)}
                       className="flex-1"
                     >
-                      Cancel
+                      Отмена
                     </Button>
                   </div>
                 </CardContent>
@@ -412,7 +412,7 @@ export default function Admin() {
               <Card className="border-border/50">
                 <CardContent className="py-12 text-center">
                   <p className="text-muted-foreground">
-                    Select a theme to view or add questions
+                    Выберите тему для просмотра или добавления вопросов
                   </p>
                 </CardContent>
               </Card>

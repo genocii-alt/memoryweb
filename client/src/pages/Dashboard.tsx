@@ -41,10 +41,10 @@ export default function Dashboard() {
         <div className="flex items-center justify-between mb-12">
           <div>
             <h1 className="text-4xl font-serif font-bold text-foreground mb-2">
-              Welcome, {user.name}
+              Добро пожаловать, {user.name}
             </h1>
             <p className="text-muted-foreground">
-              Record your voice responses to meaningful questions
+              Записывайте голосовые ответы на важные вопросы
             </p>
           </div>
           <div className="flex gap-3">
@@ -56,7 +56,7 @@ export default function Dashboard() {
                 className="gap-2"
               >
                 <Settings className="w-4 h-4" />
-                Admin
+                Администратор
               </Button>
             )}
             <Button
@@ -66,7 +66,7 @@ export default function Dashboard() {
               className="gap-2"
             >
               <LogOut className="w-4 h-4" />
-              Logout
+              Выход
             </Button>
           </div>
         </div>
@@ -74,7 +74,7 @@ export default function Dashboard() {
         {/* Themes Grid */}
         <div className="mb-12">
           <h2 className="text-2xl font-serif font-bold mb-6 text-foreground">
-            Your Themes
+            Ваши темы
           </h2>
 
           {themesQuery.isLoading ? (
@@ -119,7 +119,7 @@ export default function Dashboard() {
                           onClick={() => handleRecordClick(theme.id)}
                         >
                           <Mic className="w-4 h-4" />
-                          {isRecorded ? "Re-record" : "Record"}
+                          {isRecorded ? "Переписать" : "Записать"}
                         </Button>
                         {isRecorded && recording && (
                           <Button
@@ -141,7 +141,7 @@ export default function Dashboard() {
             <Card className="border-border/50">
               <CardContent className="py-12 text-center">
                 <p className="text-muted-foreground">
-                  No themes available yet. Check back soon!
+                  Нет доступных тем. Пожалуйста, свяжитесь с администратором.
                 </p>
               </CardContent>
             </Card>
@@ -152,7 +152,7 @@ export default function Dashboard() {
         {recordingsQuery.data && recordingsQuery.data.length > 0 && (
           <div>
             <h2 className="text-2xl font-serif font-bold mb-6 text-foreground">
-              Your Recordings
+              Ваши записи
             </h2>
             <div className="space-y-4">
               {recordingsQuery.data.map((recording) => {
@@ -167,7 +167,7 @@ export default function Dashboard() {
                           {theme?.title}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          {new Date(recording.createdAt).toLocaleDateString()}
+                          {new Date(recording.createdAt).toLocaleDateString("ru-RU")}
                         </p>
                       </div>
                       <div className="flex gap-2">
@@ -178,7 +178,7 @@ export default function Dashboard() {
                           className="gap-2"
                         >
                           <Play className="w-4 h-4" />
-                          Play
+                          Слушать
                         </Button>
                         <Button
                           size="sm"
@@ -186,13 +186,13 @@ export default function Dashboard() {
                           onClick={() => {
                             const a = document.createElement("a");
                             a.href = recording.s3Url;
-                            a.download = `${theme?.title || "recording"}.mp3`;
+                            a.download = `${theme?.title || "запись"}.mp3`;
                             a.click();
                           }}
                           className="gap-2"
                         >
                           <Download className="w-4 h-4" />
-                          Download
+                          Скачать
                         </Button>
                       </div>
                     </CardContent>

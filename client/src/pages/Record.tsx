@@ -57,7 +57,7 @@ export default function Record() {
       }, 2000);
     } catch (error) {
       console.error("Error uploading recording:", error);
-      alert("Failed to upload recording. Please try again.");
+      alert("Ошибка при загрузке записи. Пожалуйста, попробуйте снова.");
     } finally {
       setIsUploading(false);
     }
@@ -81,11 +81,11 @@ export default function Record() {
             className="gap-2 mb-8"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Dashboard
+            Вернуться на панель
           </Button>
           <Card className="border-border/50">
             <CardContent className="py-12 text-center">
-              <p className="text-muted-foreground">Theme not found</p>
+              <p className="text-muted-foreground">Тема не найдена</p>
             </CardContent>
           </Card>
         </div>
@@ -103,7 +103,7 @@ export default function Record() {
           className="gap-2 mb-8"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Dashboard
+          Вернуться на панель
         </Button>
 
         <div className="max-w-2xl mx-auto">
@@ -123,7 +123,7 @@ export default function Record() {
           {questionsQuery.data && questionsQuery.data.length > 0 && (
             <div className="mb-8 space-y-4">
               <h2 className="text-lg font-semibold text-foreground">
-                Questions to Answer:
+                Вопросы для ответа:
               </h2>
               {questionsQuery.data.map((question) => (
                 <Card key={question.id} className="border-border/50 bg-card/50">
@@ -142,10 +142,10 @@ export default function Record() {
                 <CheckCircle2 className="w-5 h-5 text-green-600" />
                 <div>
                   <p className="font-medium text-green-900 dark:text-green-100">
-                    Recording saved successfully!
+                    Запись успешно сохранена!
                   </p>
                   <p className="text-sm text-green-800 dark:text-green-200">
-                    Redirecting to dashboard...
+                    Переход на панель...
                   </p>
                 </div>
               </CardContent>

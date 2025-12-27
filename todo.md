@@ -60,3 +60,38 @@
 - [x] Documentation
 - [x] Create checkpoint
 - [x] Prepare for deployment
+
+
+## Phase 9: Localization & Admin Panel Redesign
+
+### Localization (Russian)
+- [x] Translate all UI text to Russian
+- [x] Create i18n configuration
+- [x] Update all pages and components with Russian text
+- [x] Update admin panel with Russian labels
+
+### Admin Panel Redesign
+- [x] Create separate admin login page
+- [x] Add admin authentication flow
+- [x] Create admin dashboard with theme management
+- [ ] Add audio recording playback for admin
+- [ ] Implement recording list view with user info
+- [ ] Add ability to filter recordings by user/theme
+
+### Supabase Migration
+- [ ] Set up Supabase project configuration
+- [ ] Migrate database schema to PostgreSQL
+- [ ] Configure Supabase Storage for audio files
+- [ ] Set up Supabase Authentication
+- [ ] Update backend to use Supabase client
+- [ ] Update frontend to use Supabase client
+- [ ] Migrate existing data to Supabase
+- [ ] Test all functionality with Supabase
+
+### Testing & Deployment
+- [ ] Test user registration and login
+- [ ] Test admin login and panel
+- [ ] Test audio recording and upload
+- [ ] Test audio playback for admin
+- [ ] Performance testing
+- [ ] Deploy to Supabase
